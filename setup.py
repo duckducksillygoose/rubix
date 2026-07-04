@@ -1,8 +1,8 @@
 import numpy as np
 import random
-from movelist import move_table
+from movelist import MOVE_TABLES
 
-from scklearn.neural_network import MLPRegressor
+from sklearn.neural_network import MLPRegressor
 
 model = MLPRegressor(hidden_layer_sizes = (256, 256), activation = "relu", solver= "adam", max_iter = 1, warm_start = True)
 
@@ -43,11 +43,12 @@ def apply_move(state, move):
 
 
 
-def scramble(n_moves = 5):#random choice rn will change
+def scramble(n_moves=5):
     state = solved_cube()
     for _ in range(n_moves):
-        move = random.choice(MOVE_NAMES)
+        move = random.choice(list(MOVE_TABLES.keys()))
         state = apply_move(state, move)
+    return state
 
 
 def heuristic_distance(state):
@@ -69,3 +70,22 @@ def compute_rewards(state):
 X_init = one_hot_encode(solved_cube()).reshape(1, -1)
 y_init = compute_rewards(solved_cube()).reshape(1, -1)
 model.partial_fit(X_init, y_init)
+
+
+for step in range(2000):
+    X_batch = []
+    y_batch = []
+
+    for _ in range(64):
+        s = scramble()
+        X_batch.append(one_hot_encode(s))
+        y_batch.append(compute_rewards(s))
+
+    X_batch = np.array(X_batch)
+    y_batch = np.array(y_batch)
+
+    model.partial_fit(X_batch, y_batch)
+
+    if step % 200 == 0:
+        loss = np.mean((model.predict(X_batch) - y_batch)**2)
+        print(f"step {step}, loss {loss:.4f}")

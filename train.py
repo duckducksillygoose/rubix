@@ -26,13 +26,23 @@ def apply_move(state, move):
 def is_solved(states):
     return (np.atleast_2d(states) == SOLVED).all(axis=1)
 
-def scramble(n_moves=5):
-    state = SOLVED
-    for _ in range(n_moves):
-        move = random.choice(MOVE_NAMES)
-        state = apply_move(state, move)
-    return state
+RNG = np.random.default_rng(0)   # fixed seed: every run gives the same results
 
+
+def scramble(depth):
+
+    state = SOLVED.copy()
+    moves = []
+    last_face = -1
+    for _ in range(depth):
+        while True:
+            m = RNG.integers(len(MOVE_NAMES))
+            if FACE_OF_MOVE[m] != last_face:
+                break
+        state = state[MOVE_PERMS[m]]
+        moves.append(m)
+        last_face = FACE_OF_MOVE[m]
+    return state, moves
 
 def heuristic_distance(state):
     return np.sum(state == SOLVED) #how close are we to a complete cube?

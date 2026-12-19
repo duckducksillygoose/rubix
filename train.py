@@ -1,6 +1,6 @@
 import numpy as np
 import random
-from movelist import MOVE_TABLES, MOVE_PERMS, FACE_OF_MOVE
+from movelist import MOVE_NAMES, MOVE_PERMS, FACE_OF_MOVE
 
 from sklearn.neural_network import MLPRegressor
 

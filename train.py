@@ -1,6 +1,6 @@
 import numpy as np
 import random
-from movelist import MOVE_TABLES
+from movelist import MOVE_TABLES, MOVE_PERMS, FACE_OF_MOVE
 
 from sklearn.neural_network import MLPRegressor
 
@@ -9,8 +9,8 @@ model = MLPRegressor(hidden_layer_sizes = (256, 256), activation = "relu", solve
 COLOURS = ["W", "R", "G", "O", "B", "Y"]  # defining the moves
 #opposite faces now get opposite colours
 
-def solved_cube():
-    return np.array([c for c in COLOURS for _ in range(9)])
+SOLVED = np.repeat(np.arange(6), 9).astype(np.int8)
+
 
 def one_hot_encode(state):
     mapping = {c: i for i, c in enumerate(COLOURS)}

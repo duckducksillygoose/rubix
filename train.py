@@ -46,39 +46,3 @@ def scramble(depth):
 
 def heuristic_distance(state):
     return np.sum(state == SOLVED) #how close are we to a complete cube?
-
-
-def compute_rewards(state):
-    d0 = heuristic_distance(state)
-    rewards = []
-
-    for move in MOVE_NAMES:
-        next_state = apply_move(state, move)
-        d1 = heuristic_distance(next_state)
-        rewards.append(d1 - d0)  # positive = closer to solved
-
-    return np.array(rewards, dtype=np.float32)
-
-
-X_init = one_hot_encode(SOLVED).reshape(1, -1)
-y_init = compute_rewards(SOLVED).reshape(1, -1)
-model.partial_fit(X_init, y_init)
-
-
-for step in range(2000):
-    X_batch = []
-    y_batch = []
-
-    for _ in range(64):
-        s = scramble()
-        X_batch.append(one_hot_encode(s)[0])
-        y_batch.append(compute_rewards(s))
-
-    X_batch = np.array(X_batch)
-    y_batch = np.array(y_batch)
-
-    model.partial_fit(X_batch, y_batch)
-
-    if step % 200 == 0:
-        loss = np.mean((model.predict(X_batch) - y_batch)**2)
-        print(f"step {step}, loss {loss:.4f}")

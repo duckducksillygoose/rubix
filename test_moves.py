@@ -18,6 +18,17 @@ def test_all_are_permutations():
     for m, p in MOVE_TABLES.items():
         assert sorted(p) == list(range(54)), m   # `m` is shown if it fails
 
+def test_move_orders():
+    #Basic turn arithmetic that must hold for every face:
+     # - four quarter turns   -> back to start
+     # - a half turn twice    -> back to start
+
+    for f in FACES:
+        s = SOLVED.copy()
+        assert (apply(s, f + " " + f + " " + f + " " + f) == s).all()   # F F F F
+        assert (apply(s, f + "2 " + f + "2") == s).all()                # F2 F2
+
+    print("move orders ok")
 
 
 if __name__ == "__main__":

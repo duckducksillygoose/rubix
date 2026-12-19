@@ -13,6 +13,12 @@ def apply(state, seq):
         state = state[MOVE_TABLES[m]]
     return state
 
+def test_all_are_permutations():
+    #each number should appear exactly once.
+    for m, p in MOVE_TABLES.items():
+        assert sorted(p) == list(range(54)), m   # `m` is shown if it fails
+
+
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

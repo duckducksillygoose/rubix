@@ -6,7 +6,7 @@ from sklearn.neural_network import MLPRegressor
 
 model = MLPRegressor(hidden_layer_sizes = (256, 256), activation = "relu", solver= "adam", max_iter = 1, warm_start = True)
 
-COLOURS = ["W", "R", "G", "O", "B", "Y"]  # defining the moves
+COLOURS = ["W", "R", "G", "Y", "O", "B"]  # defining the moves
 #opposite faces now get opposite colours
 
 SOLVED = np.repeat(np.arange(6), 9).astype(np.int8)

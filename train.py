@@ -81,6 +81,40 @@ def solve(model, start, beam_width=1000, max_steps=14):
     states = start.reshape(1, 54)     # cubes currently in the beam
     paths = [[]]                      # moves that led to each cube
     seen = {start.tobytes()}          # cubes already visited
+    for _ in range(max_steps):
+        # all 18 moves on all beam cubes at once -> (beam*18, 54)
+        children = states[:, MOVE_PERMS].reshape(-1, 54)
+
+        parents = np.repeat(np.arange(len(states)), len(MOVE_NAMES))
+
+        move_ids = np.tile(np.arange(len(MOVE_NAMES)), len(states))
+
+        # did any child reach solved? then return the moves
+        solved_idx = np.flatnonzero(is_solved(children))
+        if len(solved_idx):
+            i = solved_idx[0]
+
+            return [MOVE_NAMES[m] for m in paths[parents[i]]] + [MOVE_NAMES[move_ids[i]]]
+
+        # drop cubes we've seen before
+        keep = []
+        for i, row in enumerate(children):
+            key = row.tobytes()
+            if key not in seen:
+                seen.add(key)
+                keep.append(i)
+
+        keep = np.array(keep)
+        children, parents, move_ids = children[keep], parents[keep], move_ids[keep]
+
+        # keep the children the network thinks are closest to solved
+        scores = model.predict(one_hot_encode(children))
+        order = np.argsort(scores)[:beam_width]
+
+        
+        paths = [paths[parents[i]] + [move_ids[i]] for i in order]
+        states = children[order]
+    return None
 
 
 if __name__ == "__main__":

@@ -22,11 +22,15 @@ def test_move_orders():
     #Basic turn arithmetic that must hold for every face:
      # - four quarter turns   -> back to start
      # - a half turn twice    -> back to start
+    #a move then its undo -> back to start
+      #- two quarter turns    -> same as one half turn
 
     for f in FACES:
         s = SOLVED.copy()
         assert (apply(s, f + " " + f + " " + f + " " + f) == s).all()   # F F F F
         assert (apply(s, f + "2 " + f + "2") == s).all()                # F2 F2
+        assert (apply(s, f + " " + f + "'") == s).all()                 # F F'
+        assert (apply(s, f + " " + f) == apply(s, f + "2")).all()       # F F == F2
 
     print("move orders ok")
 

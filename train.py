@@ -64,16 +64,22 @@ def train(steps=1500, batch=256, max_depth=8, log_every=250):
 #main training function, might build a param dist later
     model = MLPRegressor(hidden_layer_sizes=(512, 256),activation="relu",solver="adam",learning_rate_init=1e-3,random_state=0)
 
+    history = {"step": [], "loss": [], "val_step": [], "val_mae": []}
+    t0 = time.time()
     for step in range(steps):
         X, y = make_batch(batch, max_depth)
-
         model.partial_fit(one_hot_encode(X), y)
+        history["step"].append(step)
+        history["loss"].append(model.loss_)
         if step % log_every == 0 or step == steps - 1:
-            Xv, yv = make_batch(1000, max_depth)
+            Xv, yv = make_batch(1000, max_depth)               # fresh cubes to test on
             mae = np.abs(model.predict(one_hot_encode(Xv)) - yv).mean()
-
-            print(f"step {step:5d}  train loss {model.loss_:.4f}  val MAE (moves) {mae:.3f}")
-    return model
+            history["val_step"].append(step)
+            history["val_mae"].append(mae)
+            pct = 100 * (step + 1) / steps
+            print(f"[{pct:3.0f}%] step {step + 1:5d}/{steps}  loss {model.loss_:.4f}  "
+                  f"val error {mae:.3f} moves  ({time.time() - t0:.0f}s)")
+    return model, history
 
 def solve(model, start, beam_width=1000, max_steps=14):
 #beam search

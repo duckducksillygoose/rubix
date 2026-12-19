@@ -4,6 +4,7 @@ from movelist import MOVE_NAMES, MOVE_PERMS, FACE_OF_MOVE
 import joblib
 
 from sklearn.neural_network import MLPRegressor
+import time
 
 
 
@@ -122,6 +123,21 @@ def check_solution(start, move_names):#sanity check
     for m in move_names:
         s = apply_move(s, m)
     return bool(is_solved(s)[0])
+
+def evaluate(model, depths=(1, 2, 3, 4, 5, 6, 7, 8), trials=30, beam_width=1000):
+
+    print(f"\nsolve rate (beam width {beam_width}, {trials} random scrambles per depth)")
+    for d in depths:
+        ok, lengths, t0 = 0, [], time.time()
+        for _ in range(trials):
+            s, _ = scramble(d)
+            sol = solve(model, s, beam_width=beam_width)
+            if sol is not None and check_solution(s, sol):
+                ok += 1
+                lengths.append(len(sol))
+        avg = f"{np.mean(lengths):.1f}" if lengths else "-"
+        print(f"  depth {d}: {ok}/{trials} solved, avg solution length {avg}, "
+              f"{(time.time() - t0) / trials:.2f}s per solve")
 
 
 

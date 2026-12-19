@@ -74,6 +74,14 @@ def train(steps=1500, batch=256, max_depth=8, log_every=250):
             print(f"step {step:5d}  train loss {model.loss_:.4f}  val MAE (moves) {mae:.3f}")
     return model
 
+def solve(model, start, beam_width=1000, max_steps=14):
+#beam search
+    if is_solved(start)[0]:
+        return []
+    states = start.reshape(1, 54)     # cubes currently in the beam
+    paths = [[]]                      # moves that led to each cube
+    seen = {start.tobytes()}          # cubes already visited
+
 
 if __name__ == "__main__":
     model = train()

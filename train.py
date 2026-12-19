@@ -12,33 +12,30 @@ COLOURS = ["W", "R", "G", "O", "B", "Y"]  # defining the moves
 SOLVED = np.repeat(np.arange(6), 9).astype(np.int8)
 
 
-def one_hot_encode(state):
-    mapping = {c: i for i, c in enumerate(COLOURS)}
-    idxs = np.array([mapping[c] for c in state])
-    one_hot = np.eye(len(COLOURS))[idxs]  # 1 dimensional vector
-    return one_hot.flatten()  
-
+def one_hot_encode(states):
+    #turns cubes into 0/1 vectors
+    states = np.atleast_2d(states)
+    return np.eye(6, dtype=np.float32)[states].reshape(len(states), -1)
 
 
 #add all of my moves
 
-
 def apply_move(state, move):
-    perm = MOVE_TABLES[move]
-    return state[perm] #make move function
+    return state[MOVE_PERMS[MOVE_NAMES.index(move)]]
 
-
+def is_solved(states):
+    return (np.atleast_2d(states) == SOLVED).all(axis=1)
 
 def scramble(n_moves=5):
-    state = solved_cube()
+    state = SOLVED
     for _ in range(n_moves):
-        move = random.choice(list(MOVE_TABLES.keys()))
+        move = random.choice(MOVE_NAMES)
         state = apply_move(state, move)
     return state
 
 
 def heuristic_distance(state):
-    return np.sum(state == solved_cube()) #how close are we to a complete cube?
+    return np.sum(state == SOLVED) #how close are we to a complete cube?
 
 
 def compute_rewards(state):
@@ -53,8 +50,8 @@ def compute_rewards(state):
     return np.array(rewards, dtype=np.float32)
 
 
-X_init = one_hot_encode(solved_cube()).reshape(1, -1)
-y_init = compute_rewards(solved_cube()).reshape(1, -1)
+X_init = one_hot_encode(SOLVED).reshape(1, -1)
+y_init = compute_rewards(SOLVED).reshape(1, -1)
 model.partial_fit(X_init, y_init)
 
 

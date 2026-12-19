@@ -46,3 +46,14 @@ def scramble(depth):
 
 def heuristic_distance(state):
     return np.sum(state == SOLVED) #how close are we to a complete cube?
+
+
+def make_batch(n, max_depth):
+#make n practice cubes
+    X = np.empty((n, 54), dtype=np.int8)
+    y = np.empty(n, dtype=np.float32)
+    for i in range(n):
+        d = 0 if RNG.random() < 0.02 else int(RNG.integers(1, max_depth + 1))
+        X[i], _ = scramble(d)
+        y[i] = d
+    return X, y

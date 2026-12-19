@@ -6,7 +6,8 @@ from sklearn.neural_network import MLPRegressor
 
 model = MLPRegressor(hidden_layer_sizes = (256, 256), activation = "relu", solver= "adam", max_iter = 1, warm_start = True)
 
-COLOURS = ["W", "R", "B", "O", "G", "Y"]  # defining the moves
+COLOURS = ["W", "R", "G", "O", "B", "Y"]  # defining the moves
+#opposite faces now get opposite colours
 
 def solved_cube():
     return np.array([c for c in COLOURS for _ in range(9)])

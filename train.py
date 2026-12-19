@@ -133,7 +133,10 @@ def check_solution(start, move_names):#sanity check
 def evaluate(model, depths=(1, 2, 3, 4, 5, 6, 7, 8), trials=30, beam_width=1000):
 
     print(f"\nsolve rate (beam width {beam_width}, {trials} random scrambles per depth)")
+    results = []
+
     for d in depths:
+        
         ok, lengths, t0 = 0, [], time.time()
         for _ in range(trials):
             s, _ = scramble(d)
@@ -141,12 +144,25 @@ def evaluate(model, depths=(1, 2, 3, 4, 5, 6, 7, 8), trials=30, beam_width=1000)
             if sol is not None and check_solution(s, sol):
                 ok += 1
                 lengths.append(len(sol))
+                results.append((d, ok, trials))
         avg = f"{np.mean(lengths):.1f}" if lengths else "-"
         print(f"  depth {d}: {ok}/{trials} solved, avg solution length {avg}, "
               f"{(time.time() - t0) / trials:.2f}s per solve")
 
+    return results
+
 
 
 if __name__ == "__main__":
-    model = train()
-    joblib.dump(model, "model.joblib")
+ 
+
+    model, history = train()
+    joblib.dump(model, "model.joblib")     # save so we don't have to retrain
+    # -> training_curve.png
+
+    results = evaluate(model)
+    # -> solve_rates.png
+
+    # Solve one example scramble and animate the answer -> solution.gif
+    demo, _ = scramble(7)
+    answer = solve(model, demo)

@@ -1,10 +1,11 @@
 import numpy as np
 import random
 from movelist import MOVE_NAMES, MOVE_PERMS, FACE_OF_MOVE
+import joblib
 
 from sklearn.neural_network import MLPRegressor
 
-model = MLPRegressor(hidden_layer_sizes = (256, 256), activation = "relu", solver= "adam", max_iter = 1, warm_start = True)
+
 
 COLOURS = ["W", "R", "G", "Y", "O", "B"]  # defining the moves
 #opposite faces now get opposite colours
@@ -57,3 +58,23 @@ def make_batch(n, max_depth):
         X[i], _ = scramble(d)
         y[i] = d
     return X, y
+
+def train(steps=1500, batch=256, max_depth=8, log_every=250):
+#main training function, might build a param dist later
+    model = MLPRegressor(hidden_layer_sizes=(512, 256),activation="relu",solver="adam",learning_rate_init=1e-3,random_state=0)
+
+    for step in range(steps):
+        X, y = make_batch(batch, max_depth)
+
+        model.partial_fit(one_hot_encode(X), y)
+        if step % log_every == 0 or step == steps - 1:
+            Xv, yv = make_batch(1000, max_depth)
+            mae = np.abs(model.predict(one_hot_encode(Xv)) - yv).mean()
+
+            print(f"step {step:5d}  train loss {model.loss_:.4f}  val MAE (moves) {mae:.3f}")
+    return model
+
+
+if __name__ == "__main__":
+    model = train()
+    joblib.dump(model, "model.joblib")

@@ -111,10 +111,18 @@ def solve(model, start, beam_width=1000, max_steps=14):
         scores = model.predict(one_hot_encode(children))
         order = np.argsort(scores)[:beam_width]
 
-        
+
         paths = [paths[parents[i]] + [move_ids[i]] for i in order]
         states = children[order]
     return None
+
+
+def check_solution(start, move_names):#sanity check
+    s = start.copy()
+    for m in move_names:
+        s = apply_move(s, m)
+    return bool(is_solved(s)[0])
+
 
 
 if __name__ == "__main__":

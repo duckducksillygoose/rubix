@@ -17,7 +17,6 @@ FILES
 
   movelist.py: Generates the 18 move permutations from cube geometry
   train.py: Cube helpers, scrambling, training, beam search solver and evaluation
-  visualize.py: Draws the cube, animates solutions, plots training and solve-rate charts
   test_moves.py: Sanity tests for the move tables
   NOTES.md: Project notes and the original plan
 
@@ -42,18 +41,7 @@ You should see ALL TESTS PASSED. Then train, evaluate and generate the pictures 
 This saves:
 
 - model.joblib: the trained network
-- training_curve.png: training loss and validation error over time
-- solve_rates.png: percentage solved at each scramble depth
-- solution.gif: an animated example solve
 
-To solve a cube with a saved model (in Python):
-
-    import joblib
-    from train import scramble, solve
-
-    model = joblib.load("model.joblib")
-    cube, _ = scramble(6)
-    print(solve(model, cube))     # e.g. ['U', "R'", 'F2', ...]
 
 RESULTS
 -------
@@ -74,7 +62,6 @@ LIMITATIONS
 
 IDEAS FOR NEXT STEPS
 --------------------
-Maybe A star search? Also visualisation
-- DeepCubeA-style training: target = 1 + the smallest predicted distance among a cube's 18 neighbours, which removes the depth limit.
-- A* or weighted A* search instead of beam search.
+- Maybe A star search? Also visualisation
+
 - Move to PyTorch for faster training.

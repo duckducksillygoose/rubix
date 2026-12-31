@@ -101,8 +101,18 @@ def draw_block(draw, state, lo, hi, axis, spin):
             quad = square(centre, n, 0.43) @ spin.T
             draw.polygon(to_screen(quad), fill=RGB[state[slot]])
 
-def draw_cube(draw, state):
-    draw_block(draw, state, -1.5, 1.5, np.array([0, 1, 0]), np.eye(3))
+def draw_cube(draw, state, face=None, angle=0.0):
+    still = np.eye(3)
+    if face is None:
+        draw_block(draw, state, -1.5, 1.5, np.array([0, 1, 0]), still)
+        return
+    axis = np.array(NORMALS[face])
+    blocks = [(-1.5, 0.5, still), (0.5, 1.5, rotation(axis, angle))]
+    # Painter's algorithm: draw the block further from the camera first.
+    if (VIEW @ axis)[2] < 0:
+        blocks.reverse()
+    for lo, hi, spin in blocks:
+        draw_block(draw, state, lo, hi, axis, spin)
 
 
 
@@ -115,5 +125,5 @@ if __name__ == "__main__":
     draw = ImageDraw.Draw(img)
     state = np.repeat(np.arange(6), 9)[MOVE_TABLES["R"]]
     draw_net(draw, state)
-    draw_cube(draw, state)
+    draw_cube(draw, state, "R", np.radians(-45))
     img.save("test.png")

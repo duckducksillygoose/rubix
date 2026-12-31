@@ -19,6 +19,7 @@ FILES
   train.py: Cube helpers, scrambling, training, beam search solver and evaluation
   test_moves.py: Sanity tests for the move tables
   NOTES.md: Project notes and the original plan
+  visual.py: visualises the solving of the cube
 
 SETUP
 -----

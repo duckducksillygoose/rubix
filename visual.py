@@ -57,6 +57,22 @@ def rotation(axis, angle):
 
 VIEW = rotation((1, 0, 0), np.radians(28)) @ rotation((0, 1, 0), np.radians(-35))
 
+def to_screen(points):
+#orthographics
+    p = points @ VIEW.T
+    scale, cx, cy = 76, 235, 290
+    return [((cx + scale * x) * SS, (cy - scale * y) * SS) for x, y, _ in p]
+
+
+def square(centre, normal, half):
+
+    u = np.roll(np.abs(normal), 1)
+    v = np.cross(normal, u)
+    return np.array([centre + half * (a * u + b * v)
+                     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+
+
+
 
 
 # temporary test

@@ -169,9 +169,42 @@ class Gif:
                             duration=self.times, loop=0, optimize=True)
 
 
-# temporary test
-if __name__ == "__main__":
+def main():
+    ap = argparse.ArgumentParser(description="Solve and animate a random cube.")
+    ap.add_argument("--depth", type=int, default=7, help="scramble length")
+    ap.add_argument("--seed", type=int, help="omit for a different cube each run")
+    ap.add_argument("--beam", type=int, default=1000, help="beam search width")
+    ap.add_argument("--model", default=HERE / "model.joblib")
+    ap.add_argument("--out", default="solution.gif")
+    args = ap.parse_args()
+
+    seed = args.seed
+    if seed is None:
+        seed = int(np.random.default_rng().integers(1_000_000))
+    train.RNG = np.random.default_rng(seed)   # train.py fixes seed 0 by default
+
+    model = joblib.load(args.model)
+    start, ids = train.scramble(args.depth)
+    scramble_moves = [MOVE_NAMES[m] for m in ids]
+    print(f"seed     : {seed}")
+    print(f"scramble : {' '.join(scramble_moves)}")
+
+    solution = train.solve(model, start, beam_width=args.beam,
+                           max_steps=max(14, args.depth + 4))
+    if solution is None:
+        raise SystemExit("No solution found. Try a bigger --beam or a smaller --depth.")
+    assert train.check_solution(start, solution)
+    print(f"solution : {' '.join(solution) or '(already solved)'}")
+
     gif = Gif()
-    solved = np.repeat(np.arange(6), 9)
-    gif.play(solved, "Test", ["R", "U'", "F2"], steps=10, ms=50)
-    gif.save("test.gif")
+    gif.add(render(start, "Scrambled", solution, -1), 1500)
+    state = gif.play(start, "Solving", solution, steps=10, ms=50)
+    assert train.is_solved(state)[0]
+    gif.add(render(state, f"Solved in {len(solution)} moves",
+                   solution, len(solution)), 3000)
+    gif.save(args.out)
+    print(f"saved    : {args.out} ({len(gif.frames)} frames)")
+
+
+if __name__ == "__main__":
+    main()

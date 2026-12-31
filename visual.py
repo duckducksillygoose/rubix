@@ -171,9 +171,7 @@ class Gif:
 
 # temporary test
 if __name__ == "__main__":
-    img = Image.new("RGB", (WIDTH * SS, HEIGHT * SS), BACKGROUND)
-    draw = ImageDraw.Draw(img)
-    state = np.repeat(np.arange(6), 9)[MOVE_TABLES["R"]]
-    draw_net(draw, state)
-    draw_cube(draw, state, "R", np.radians(-45))
-    img.save("test.png")
+    gif = Gif()
+    solved = np.repeat(np.arange(6), 9)
+    gif.play(solved, "Test", ["R", "U'", "F2"], steps=10, ms=50)
+    gif.save("test.gif")

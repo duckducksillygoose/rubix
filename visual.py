@@ -7,6 +7,10 @@ import argparse
 from pathlib import Path
 import joblib
 
+from PIL import Image, ImageDraw, ImageFont
+HERE = Path(__file__).resolve().parent
+
+
 #import image stuff
 
 RGB = [
@@ -27,3 +31,28 @@ PLASTIC = (8, 8, 10)
 TEXT = (235, 236, 240)
 DIM = (120, 124, 136)
 ACCENT = (255, 205, 70)
+
+def draw_net(draw, state):
+#unfold
+    layout = {"U": (1, 0), "L": (0, 1), "F": (1, 1),
+              "R": (2, 1), "B": (3, 1), "D": (1, 2)}   # (column, row) of each face
+    cell, gap, x0, y0 = 30, 6, 485, 120
+    for f, name in enumerate(FACES):
+        col, row = layout[name]
+        fx = x0 + col * (3 * cell + gap)
+        fy = y0 + row * (3 * cell + gap)
+        for i in range(9):
+            r, c = divmod(i, 3)
+            box = [(fx + c * cell) * SS, (fy + r * cell) * SS,
+                   (fx + (c + 1) * cell) * SS, (fy + (r + 1) * cell) * SS]
+            draw.rectangle(box, fill=RGB[state[9 * f + i]],
+                           outline=PLASTIC, width=2 * SS)
+
+
+# temporary test
+if __name__ == "__main__":
+    img = Image.new("RGB", (WIDTH * SS, HEIGHT * SS), BACKGROUND)
+    draw = ImageDraw.Draw(img)
+    state = np.repeat(np.arange(6), 9)[MOVE_TABLES["R"]]
+    draw_net(draw, state)
+    img.save("test.png")

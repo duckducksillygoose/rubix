@@ -48,6 +48,16 @@ def draw_net(draw, state):
             draw.rectangle(box, fill=RGB[state[9 * f + i]],
                            outline=PLASTIC, width=2 * SS)
 
+def rotation(axis, angle):
+    """3x3 matrix rotating by `angle` radians around `axis` (right-hand rule)."""
+    x, y, z = axis
+    K = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]], dtype=float)
+    return np.eye(3) + np.sin(angle) * K + (1 - np.cos(angle)) * (K @ K)
+
+
+VIEW = rotation((1, 0, 0), np.radians(28)) @ rotation((0, 1, 0), np.radians(-35))
+
+
 
 # temporary test
 if __name__ == "__main__":

@@ -72,6 +72,38 @@ def square(centre, normal, half):
                      for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
 
 
+def draw_block(draw, state, lo, hi, axis, spin):
+
+    bounds = np.array([[-1.5, 1.5]] * 3)
+    k = int(np.flatnonzero(axis)[0])
+    bounds[k] = sorted((lo * axis[k], hi * axis[k]))
+    middle = bounds.mean(axis=1)
+    half = (bounds[:, 1] - bounds[:, 0]) / 2
+
+    for normal in NORMALS.values():
+        n = np.array(normal, dtype=float)
+        if (VIEW @ spin @ n)[2] <= 1e-9:      # facing away from the camera
+            continue
+
+        # black plastic side of the slab
+        i = int(np.flatnonzero(n)[0])
+        u, v = np.eye(3)[(i + 1) % 3], np.eye(3)[(i + 2) % 3]
+        corners = [middle + n * half[i] + a * u * half[(i + 1) % 3]
+                   + b * v * half[(i + 2) % 3]
+                   for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        draw.polygon(to_screen(np.array(corners) @ spin.T), fill=PLASTIC)
+
+        # stickers on that side which belong to this slab
+        for slot, (pos, facing) in enumerate(STICKERS):
+            if facing != normal or not lo - 0.1 < np.dot(pos, axis) < hi + 0.1:
+                continue
+            centre = np.array(pos) + 0.5 * n
+            quad = square(centre, n, 0.43) @ spin.T
+            draw.polygon(to_screen(quad), fill=RGB[state[slot]])
+
+
+
+
 
 
 

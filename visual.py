@@ -116,7 +116,57 @@ def draw_cube(draw, state, face=None, angle=0.0):
 
 
 
+def font(size):
+    try:
+        return ImageFont.truetype("DejaVuSans-Bold.ttf", size * SS)
+    except OSError:                       # not installed: use Pillow's built-in
+        return ImageFont.load_default(size * SS)
 
+
+def render(state, title, moves, current, face=None, angle=0.0):
+    """One GIF frame. `current` is the index in `moves` being performed."""
+    img = Image.new("RGB", (WIDTH * SS, HEIGHT * SS), BACKGROUND)
+    draw = ImageDraw.Draw(img)
+    draw.text((30 * SS, 22 * SS), title, font=font(26), fill=TEXT)
+
+    x = 30 * SS
+    for i, move in enumerate(moves):
+        colour = ACCENT if i == current else TEXT if i < current else DIM
+        draw.text((x, 66 * SS), move, font=font(22), fill=colour)
+        x += draw.textlength(move, font=font(22)) + 16 * SS
+
+    draw_cube(draw, state, face, angle)
+    draw_net(draw, state)
+    return img.resize((WIDTH, HEIGHT), Image.LANCZOS)
+
+
+class Gif:
+    def __init__(self):
+        self.frames, self.times = [], []
+
+    def add(self, image, ms):
+        self.frames.append(image)
+        self.times.append(ms)
+
+    def play(self, state, title, moves, steps, ms):
+        """Animate `moves` starting from `state`; return the final state."""
+        for i, move in enumerate(moves):
+            face, suffix = move[0], move[1:]
+            # clockwise seen from outside = negative angle about the face normal
+            total = {"": -90, "'": 90, "2": -180}[suffix]
+            n = steps * (2 if suffix == "2" else 1)
+            for k in range(n):
+                t = k / n
+                eased = t * t * (3 - 2 * t)       # slow start, slow finish
+                self.add(render(state, title, moves, i, face,
+                                np.radians(total * eased)), ms)
+            state = state[MOVE_TABLES[move]]
+            self.add(render(state, title, moves, i), ms * 3)
+        return state
+
+    def save(self, path):
+        self.frames[0].save(path, save_all=True, append_images=self.frames[1:],
+                            duration=self.times, loop=0, optimize=True)
 
 
 # temporary test
